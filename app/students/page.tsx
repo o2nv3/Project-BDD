@@ -10,7 +10,7 @@ type Student = {
   student_number: string
   email: string
   line_id: string | null
-  lines: { name: string } | null
+lines: { name: string } | { name: string }[] | null
 }
 
 type Line = { id: string; name: string }
@@ -31,7 +31,7 @@ export default function StudentsPage() {
       .from('students')
       .select('id, first_name, last_name, student_number, email, line_id, lines(name)')
       .order('last_name')
-    setStudents((data as Student[]) ?? [])
+setStudents((data as unknown as Student[]) ?? [])
     setLoading(false)
   }
 
@@ -130,7 +130,7 @@ export default function StudentsPage() {
                 <td className="px-4 py-3 text-gray-600">{s.email}</td>
                 <td className="px-4 py-3">
                   {s.lines
-                    ? <span className="badge-blue">{s.lines.name}</span>
+                    ? <span className="badge-blue">{Array.isArray(s.lines) ? s.lines[0]?.name : (s.lines as any)?.name}</span>
                     : <span className="text-gray-400 text-xs">Non abonné</span>
                   }
                 </td>
