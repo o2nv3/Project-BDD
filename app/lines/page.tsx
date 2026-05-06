@@ -5,7 +5,7 @@ import { Route, Plus, X, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 
 type Line = { id: string; name: string; description: string; origin: string; destination: string }
 type Station = { id: string; name: string; address: string }
-type LineStation = { id: string; station_id: string; stop_order: number; stations: { name: string } }
+type LineStation = { id: string; station_id: string; stop_order: number; stations: { name: string } | { name: string }[] }
 
 export default function LinesPage() {
   const [lines, setLines] = useState<Line[]>([])
@@ -36,7 +36,7 @@ export default function LinesPage() {
       .select('id, station_id, stop_order, stations(name)')
       .eq('line_id', lineId)
       .order('stop_order')
-    setLineStations(prev => ({ ...prev, [lineId]: (data as LineStation[]) ?? [] }))
+    setLineStations(prev => ({ ...prev, [lineId]: (data as unknown as LineStation[]) ?? [] }))
   }
 
   useEffect(() => { fetchLines(); fetchStations() }, [])
@@ -133,7 +133,7 @@ export default function LinesPage() {
                           </div>
                           <div className="flex items-center gap-2 text-sm text-gray-700">
                             <MapPin className="w-3 h-3 text-gray-400" />
-                            {ls.stations?.name ?? '—'}
+                            {Array.isArray(ls.stations) ? ls.stations[0]?.name : (ls.stations as any)?.name ?? '—'}
                           </div>
                           {i < (lineStations[l.id] ?? []).length - 1 && (
                             <div className="w-px h-4 bg-gray-300 ml-3" />
