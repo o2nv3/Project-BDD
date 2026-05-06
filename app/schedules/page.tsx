@@ -8,7 +8,7 @@ type Schedule = {
   line_id: string
   departure_time: string
   day_of_week: string
-  lines: { name: string } | null
+  lines: { name: string } | { name: string }[] | null
 }
 type Line = { id: string; name: string }
 
@@ -29,7 +29,7 @@ export default function SchedulesPage() {
       .select('id, line_id, departure_time, day_of_week, lines(name)')
       .order('day_of_week')
       .order('departure_time')
-    setSchedules((data as Schedule[]) ?? [])
+    setSchedules((data as unknown as Schedule[]) ?? [])
     setLoading(false)
   }
 
@@ -98,7 +98,7 @@ export default function SchedulesPage() {
                   {grouped[day].map(s => (
                     <div key={s.id} className="flex items-center justify-between">
                       <span className="text-sm font-mono font-medium text-gray-800">{s.departure_time}</span>
-                      <span className="badge-blue text-xs">{s.lines?.name ?? '—'}</span>
+                      <span className="badge-blue text-xs">{Array.isArray(s.lines) ? s.lines[0]?.name : (s.lines as any)?.name ?? '—'}</span>
                     </div>
                   ))}
                 </div>
